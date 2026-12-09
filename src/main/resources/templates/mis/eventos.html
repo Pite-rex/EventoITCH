@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<th:block th:replace="~{fragments/layout :: head('Eventos')}"></th:block>
+</head>
+<body>
+
+	<div th:replace="~{fragments/layout :: sidebar('miseventos')}"></div>
+
+	<div class="main-wrapper">
+		<header th:replace="~{fragments/layout :: navbar}"></header>
+		<div
+			th:replace="~{fragments/layout :: cabecera('Eventos', 'Consulta los eventos e inscríbete si eres estudiante')}"></div>
+
+		<div class="alert-custom alert-custom-success" th:if="${mensaje}">
+			<i class="bi bi-check-circle-fill alert-custom-icon"></i>
+			<div class="alert-custom-content" th:text="${mensaje}"></div>
+		</div>
+		<div class="alert-custom alert-custom-danger" th:if="${error}">
+			<i class="bi bi-exclamation-triangle-fill alert-custom-icon"></i>
+			<div class="alert-custom-content" th:text="${error}"></div>
+		</div>
+
+		<div class="row g-4 mb-4">
+			<div class="col-12 col-md-6 col-xl-4" th:each="e : ${eventos}">
+				<div class="card border-light shadow-sm h-100">
+					<div class="card-body">
+						<div
+							class="d-flex justify-content-between align-items-start gap-2 mb-2">
+							<span class="text-muted" th:text="${e.categoria.nombre}"></span>
+							<span class="badge-table"
+								th:classappend="${e.estado == 'CANCELADO'} ? 'failed' : 'success'"
+								th:text="${e.estado}"></span>
+						</div>
+						<h4 class="mb-2" th:text="${e.titulo}"></h4>
+						<p class="text-muted" th:text="${e.descripcion}"></p>
+						<p class="mb-1">
+							<i class="bi bi-geo-alt"></i> <span th:text="${e.espacio.nombre}"></span>
+						</p>
+						<p class="mb-3">
+							<i class="bi bi-people"></i> Cupo: <span
+								th:text="${e.cupoMaximo}"></span>
+						</p>
+
+						<!-- Buscar si "yo" ya tengo inscripción en este evento -->
+						<th:block
+							th:with="mia=${#lists.isEmpty(misInscripciones) ? null :
+                                 misInscripciones.?[evento.id == e.id].size() > 0 ? misInscripciones.?[evento.id == e.id][0] : null}">
+
+							<span th:if="${esEstudiante and mia != null}" class="badge-table"
+								th:classappend="${mia.estado == 'INSCRITO'} ? 'success'
+                      : (${mia.estado == 'EN_LISTA_ESPERA'} ? 'pending' : 'failed')"
+								th:text="${mia.estado}"></span>
+
+							<form
+								th:if="${autenticado and mia == null and (e.estado != 'CANCELADO' and e.estado != 'FINALIZADO')}"
+								th:action="@{/mis/inscribirme/{id}(id=${e.id})}" method="post">
+								<button type="submit"
+									class="btn-custom btn-custom-primary w-100">
+									<i class="bi bi-plus-lg"></i> Inscribirme
+								</button>
+							</form>
+						</th:block>
+					</div>
+				</div>
+			</div>
+			<div th:if="${#lists.isEmpty(eventos)}" class="col-12">
+				<p class="text-muted">No hay eventos registrados.</p>
+			</div>
+		</div>
+
+		<footer th:replace="~{fragments/layout :: footer}"></footer>
+	</div>
+
+	<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

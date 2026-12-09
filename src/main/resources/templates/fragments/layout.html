@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+	<!-- head -->
+	<th:block th:fragment="head(titulo)">
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title th:text="${titulo} + ' | EventoITCH'">EventoITCH</title>
+
+		<link rel="icon" type="image/png"
+			th:href="@{/assets/images/favicon.ico}">
+		<link rel="stylesheet"
+			th:href="@{/assets/libs/bootstrap/css/bootstrap.min.css}">
+		<link rel="stylesheet"
+			th:href="@{/assets/libs/bootstrap-icons/bootstrap-icons.css}">
+		<link rel="stylesheet"
+			th:href="@{/assets/libs/apexcharts/apexcharts.css}">
+		<link rel="stylesheet"
+			th:href="@{/assets/libs/flatpickr/flatpickr.min.css}">
+		<link rel="stylesheet" th:href="@{/assets/css/main.css}">
+	</th:block>
+
+	<!-- sidebar: todos los módulos visibles; la restricción aparece al dar clic -->
+	<div class="sidebar-wrapper" id="sidebar" th:fragment="sidebar(activo)">
+		<a th:href="@{/}" class="sidebar-brand"> <i class="bi bi-asterisk"></i>
+			<span>EventoITCH</span>
+		</a>
+
+		<div class="flex-grow-1 overflow-y-auto">
+
+			<div class="sidebar-menu-section">
+				<div class="sidebar-menu-title">Menú</div>
+				<ul class="sidebar-menu-list">
+					<li class="sidebar-menu-item"><a th:href="@{/}"
+						class="sidebar-menu-link"
+						th:classappend="${activo == 'inicio'} ? 'active'"> <i
+							class="bi bi-calendar3"></i> <span>Próximos eventos</span>
+					</a></li>
+					<li class="sidebar-menu-item"><a th:href="@{/panel}"
+						class="sidebar-menu-link"
+						th:classappend="${activo == 'panel'} ? 'active'"> <i
+							class="bi bi-grid-fill"></i> <span>Panel</span>
+					</a></li>
+				</ul>
+			</div>
+
+			<div class="sidebar-menu-section">
+				<div class="sidebar-menu-title">Gestión</div>
+				<ul class="sidebar-menu-list">
+					<li class="sidebar-menu-item"><a
+						th:href="@{/evento/listarevento}" class="sidebar-menu-link"
+						th:classappend="${activo == 'evento'} ? 'active'"> <i
+							class="bi bi-calendar-event"></i> <span>Eventos</span>
+					</a></li>
+					<li class="sidebar-menu-item"><a
+						th:href="@{/categoria/listar}" class="sidebar-menu-link"
+						th:classappend="${activo == 'categoria'} ? 'active'"> <i
+							class="bi bi-tags"></i> <span>Categorías</span>
+					</a></li>
+					<li class="sidebar-menu-item"><a th:href="@{/espacio/listar}"
+						class="sidebar-menu-link"
+						th:classappend="${activo == 'espacio'} ? 'active'"> <i
+							class="bi bi-geo-alt"></i> <span>Espacios</span>
+					</a></li>
+					<li class="sidebar-menu-item"><a th:href="@{/agenda/listar}"
+						class="sidebar-menu-link"
+						th:classappend="${activo == 'agenda'} ? 'active'"> <i
+							class="bi bi-calendar-week"></i> <span>Agenda</span>
+					</a></li>
+					<li class="sidebar-menu-item"><a
+						th:href="@{/diaexcepcional/listar}" class="sidebar-menu-link"
+						th:classappend="${activo == 'diaexcepcional'} ? 'active'"> <i
+							class="bi bi-calendar-plus"></i> <span>Días excepcionales</span>
+					</a></li>
+					<li class="sidebar-menu-item"><a
+						th:href="@{/inscripcion/listar}" class="sidebar-menu-link"
+						th:classappend="${activo == 'inscripcion'} ? 'active'"> <i
+							class="bi bi-people"></i> <span>Inscripciones</span>
+					</a></li>
+					<li class="sidebar-menu-item"><a th:href="@{/reporte}"
+						class="sidebar-menu-link"
+						th:classappend="${activo == 'reporte'} ? 'active'"> <i
+							class="bi bi-bar-chart-line"></i> <span>Reportes</span>
+					</a></li>
+					<li class="sidebar-menu-item"><a th:href="@{/solicitudes}"
+						class="sidebar-menu-link"
+						th:classappend="${activo == 'solicitud'} ? 'active'"> <i
+							class="bi bi-person-check"></i> <span>Solicitudes</span>
+					</a></li>
+					<li class="sidebar-menu-item"><a th:href="@{/usuario/listar}"
+						class="sidebar-menu-link"
+						th:classappend="${activo == 'usuario'} ? 'active'"> <i
+							class="bi bi-person-gear"></i> <span>Usuarios y roles</span>
+					</a></li>
+				</ul>
+			</div>
+
+			<div class="sidebar-menu-section">
+				<div class="sidebar-menu-title">Asistencia</div>
+				<ul class="sidebar-menu-list">
+					<li class="sidebar-menu-item"><a
+						th:href="@{/asistencia/listar}" class="sidebar-menu-link"
+						th:classappend="${activo == 'asistencia'} ? 'active'"> <i
+							class="bi bi-clipboard-check"></i> <span>Asistencia</span>
+					</a></li>
+					<li class="sidebar-menu-item"><a th:href="@{/qr/validar}"
+						class="sidebar-menu-link"
+						th:classappend="${activo == 'validarqr'} ? 'active'"> <i
+							class="bi bi-qr-code-scan"></i> <span>Validar QR</span>
+					</a></li>
+					<li class="sidebar-menu-item"><a
+						th:href="@{/notificacion/listar}" class="sidebar-menu-link"
+						th:classappend="${activo == 'notificacion'} ? 'active'"> <i
+							class="bi bi-bell"></i> <span>Notificaciones</span>
+					</a></li>
+				</ul>
+			</div>
+
+			<!-- Mi cuenta: solo tiene sentido con sesión iniciada -->
+			<div class="sidebar-menu-section" th:if="${autenticado}">
+				<div class="sidebar-menu-title">Mi cuenta</div>
+				<ul class="sidebar-menu-list">
+					<li class="sidebar-menu-item"><a
+						th:href="@{/mis/inscripciones}" class="sidebar-menu-link"
+						th:classappend="${activo == 'misinscripciones'} ? 'active'"> <i
+							class="bi bi-ticket-perforated"></i> <span>Mis
+								inscripciones</span>
+					</a></li>
+					<li class="sidebar-menu-item"><a th:href="@{/mis/eventos}"
+						class="sidebar-menu-link"
+						th:classappend="${activo == 'miseventos'} ? 'active'"> <i
+							class="bi bi-plus-square"></i> <span>Inscribirme a eventos</span>
+					</a></li>
+					<li class="sidebar-menu-item"><a th:href="@{/mis/asistencia}"
+						class="sidebar-menu-link"
+						th:classappend="${activo == 'misasistencia'} ? 'active'"> <i
+							class="bi bi-clipboard-check"></i> <span>Mi asistencia</span>
+					</a></li>
+					<li class="sidebar-menu-item"><a
+						th:href="@{/mis/notificaciones}" class="sidebar-menu-link"
+						th:classappend="${activo == 'misnotificaciones'} ? 'active'">
+							<i class="bi bi-bell"></i> <span>Mis notificaciones</span>
+					</a></li>
+				</ul>
+			</div>
+
+			<!-- Visitantes sin sesión -->
+			<div class="sidebar-menu-section" th:unless="${autenticado}">
+				<div class="sidebar-menu-title">Cuenta</div>
+				<ul class="sidebar-menu-list">
+					<li class="sidebar-menu-item"><a th:href="@{/login}"
+						class="sidebar-menu-link"> <i class="bi bi-box-arrow-in-right"></i>
+							<span>Iniciar sesión</span>
+					</a></li>
+					<li class="sidebar-menu-item"><a th:href="@{/registro}"
+						class="sidebar-menu-link"> <i class="bi bi-person-plus"></i> <span>Registro
+								de invitados</span>
+					</a></li>
+				</ul>
+			</div>
+		</div>
+
+		<div class="sidebar-profile" th:if="${autenticado}">
+			<img th:src="@{/assets/images/avatar.png}" alt="Usuario"
+				class="sidebar-profile-img" onerror="this.style.display='none'">
+			<div class="sidebar-profile-info">
+				<div class="sidebar-profile-name"
+					th:text="${usuarioActual} ?: 'Visitante'">Usuario</div>
+				<div class="sidebar-profile-email"
+					th:text="${rolActual} ?: 'Sin sesión'">Rol</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- navbar superior -->
+	<header class="navbar-custom" th:fragment="navbar">
+		<div class="navbar-left">
+			<button
+				class="btn-desktop-toggle d-none d-xl-flex align-items-center justify-content-center me-3"
+				id="desktop-sidebar-toggle" aria-label="Minimizar menú">
+				<i class="bi bi-chevron-bar-left"></i>
+			</button>
+			<button class="sidebar-toggle-btn me-2" id="sidebar-toggle"
+				aria-label="Mostrar menú">
+				<i class="bi bi-list"></i>
+			</button>
+
+			<div class="dropdown ms-2">
+				<button class="btn-quick-action dropdown-toggle" type="button"
+					data-bs-toggle="dropdown" aria-expanded="false"
+					id="quick-actions-dropdown">
+					<i class="bi bi-plus-lg"></i> <span>Crear</span>
+				</button>
+				<ul class="dropdown-menu dropdown-menu-quick-action"
+					aria-labelledby="quick-actions-dropdown">
+					<li class="dropdown-header">Accesos rápidos</li>
+					<li><a class="dropdown-item" th:href="@{/evento/creareventos}"><i
+							class="bi bi-calendar-event"></i> Nuevo evento</a></li>
+					<li><a class="dropdown-item" th:href="@{/categoria/crear}"><i
+							class="bi bi-tags"></i> Nueva categoría</a></li>
+					<li><a class="dropdown-item" th:href="@{/espacio/crear}"><i
+							class="bi bi-geo-alt"></i> Nuevo espacio</a></li>
+					<li><a class="dropdown-item" th:href="@{/agenda/crear}"><i
+							class="bi bi-calendar-week"></i> Nueva agenda</a></li>
+					<li><a class="dropdown-item" th:href="@{/inscripcion/crear}"><i
+							class="bi bi-people"></i> Nueva inscripción</a></li>
+					<li><a class="dropdown-item" th:href="@{/asistencia/listar}"><i
+							class="bi bi-clipboard-check"></i> Registrar asistencia</a></li>
+				</ul>
+			</div>
+		</div>
+
+		<!-- Se conserva oculta: el script de la plantilla puede buscarla. No hay búsqueda en el sistema. -->
+		<div class="navbar-search-wrapper" style="visibility: hidden;">
+			<input type="text" class="navbar-search-input"
+				placeholder="Buscar..." id="main-search">
+			<button class="navbar-search-btn" aria-label="Buscar">
+				<i class="bi bi-search"></i>
+			</button>
+		</div>
+
+		<div class="navbar-actions">
+			<button class="navbar-action-btn me-1" aria-label="Pantalla completa"
+				id="btn-fullscreen">
+				<i class="bi bi-arrows-fullscreen"></i>
+			</button>
+
+			<!-- Campanita: visible para todos; con sesión muestra sus avisos -->
+			<div class="dropdown">
+				<button class="navbar-action-btn dropdown-toggle" type="button"
+					data-bs-toggle="dropdown" aria-expanded="false"
+					id="btn-notifications" data-bs-auto-close="outside">
+					<i class="bi bi-bell"></i> <span class="navbar-action-badge"
+						th:if="${notifNoLeidas != null and notifNoLeidas > 0}"></span>
+				</button>
+				<div
+					class="dropdown-menu dropdown-menu-end dropdown-menu-notification p-0"
+					aria-labelledby="btn-notifications">
+					<div class="notification-header">
+						<h6 class="notification-title">
+							Notificaciones <span
+								th:if="${notifNoLeidas != null and notifNoLeidas > 0}"
+								th:text="'(' + ${notifNoLeidas} + ')'"></span>
+						</h6>
+					</div>
+					<div class="notification-list">
+						<a th:each="n : ${notifRecientes}"
+							th:href="@{/notificacion/leer/{id}(id=${n.id})}"
+							class="notification-item">
+							<div class="notification-icon bg-primary text-white">
+								<i class="bi bi-bell-fill"></i>
+							</div>
+							<div class="notification-content">
+								<p class="notification-text">
+									<strong th:text="${n.titulo}"></strong><br> <span
+										th:text="${n.usuario.nombreCompleto}"></span>
+								</p>
+								<span class="notification-time"
+									th:text="${#temporals.format(n.fechaEnvio, 'dd/MM HH:mm')}"></span>
+							</div> <span class="notification-unread-dot"></span>
+						</a>
+						<p class="text-muted text-center p-3 mb-0"
+							th:if="${#lists.isEmpty(notifRecientes)}">Sin notificaciones
+							nuevas</p>
+					</div>
+					<a th:href="@{/notificacion/listar}" class="notification-footer">Ver
+						todas las notificaciones</a>
+				</div>
+			</div>
+
+			<!-- Usuario con sesión -->
+			<div class="dropdown ms-2" th:if="${autenticado}">
+				<button class="navbar-profile-btn dropdown-toggle" type="button"
+					data-bs-toggle="dropdown" aria-expanded="false"
+					id="profile-dropdown">
+					<i class="bi bi-person-circle fs-5"></i> <span
+						class="navbar-profile-name d-none d-md-inline"
+						th:text="${usuarioActual}">Usuario</span> <i
+						class="bi bi-chevron-down navbar-profile-caret"></i>
+				</button>
+				<ul class="dropdown-menu dropdown-menu-end dropdown-menu-profile"
+					aria-labelledby="profile-dropdown">
+					<li class="dropdown-header" th:text="${rolActual}">ROL</li>
+					<li>
+						<form th:action="@{/logout}" method="post" class="m-0">
+							<button type="submit" class="dropdown-item text-danger">
+								<i class="bi bi-box-arrow-right"></i> Cerrar sesión
+							</button>
+						</form>
+					</li>
+				</ul>
+			</div>
+
+			<!-- Visitante sin sesión -->
+			<div class="d-flex gap-2 ms-2" th:unless="${autenticado}">
+				<a th:href="@{/login}" class="btn-custom btn-custom-primary"> <i
+					class="bi bi-box-arrow-in-right"></i> Iniciar sesión
+				</a> <a th:href="@{/registro}"
+					class="btn-custom btn-custom-outline-secondary d-none d-md-inline-flex">Registrarse</a>
+			</div>
+		</div>
+	</header>
+
+	<!-- encabezado -->
+	<div class="page-header" th:fragment="cabecera(titulo, subtitulo)">
+		<div>
+			<h1 class="page-title" th:text="${titulo}">Título</h1>
+			<p class="page-subtitle" th:text="${subtitulo}">Subtítulo</p>
+		</div>
+		<nav aria-label="breadcrumb">
+			<ol class="breadcrumb mb-0">
+				<li class="breadcrumb-item"><a th:href="@{/}"
+					class="text-decoration-none text-muted-green">Inicio</a></li>
+				<li class="breadcrumb-item active text-main" aria-current="page"
+					th:text="${titulo}">Título</li>
+			</ol>
+		</nav>
+	</div>
+
+	<!-- pie de pagina -->
+	<footer class="footer-custom" th:fragment="footer">
+		<div class="footer-left">
+			<span class="footer-logo"><i class="bi bi-asterisk"></i>
+				EventoITCH</span> <span class="footer-separator">|</span> <span
+				class="footer-copy">&copy; 2026 Instituto Tecnológico de
+				Chilpancingo • Plantilla <a
+				href="https://sparkadminpro.gumroad.com/" target="_blank">Spark
+					Admin</a> distribuida por <a href="https://www.themewagon.com/"
+				target="_blank">ThemeWagon</a>
+			</span>
+		</div>
+	</footer>
+
+	<th:block th:fragment="scripts">
+		<script th:src="@{/assets/libs/bootstrap/js/bootstrap.bundle.min.js}"></script>
+		<script th:src="@{/assets/libs/apexcharts/apexcharts.min.js}"></script>
+		<script th:src="@{/assets/libs/flatpickr/flatpickr.min.js}"></script>
+		<script th:src="@{/assets/js/dashboard.js}"></script>
+	</th:block>
+
+</body>
+</html>

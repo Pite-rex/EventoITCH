@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<th:block th:replace="~{fragments/layout :: head('Iniciar sesión')}"></th:block>
+</head>
+<body>
+
+	<div
+		class="min-vh-100 d-flex align-items-center justify-content-center p-3">
+		<div class="card border-light shadow-sm p-4"
+			style="width: 100%; max-width: 430px;">
+
+			<div class="text-center mb-4">
+				<h2 class="mb-1">
+					<i class="bi bi-asterisk"></i> EventoITCH
+				</h2>
+				<p class="text-muted mb-0">Instituto Tecnológico de Chilpancingo</p>
+			</div>
+
+			<div class="alert-custom alert-custom-danger" th:if="${param.error}">
+				<i class="bi bi-exclamation-triangle-fill alert-custom-icon"></i>
+				<div class="alert-custom-content">Usuario o contraseña
+					incorrectos.</div>
+			</div>
+			<div class="alert-custom alert-custom-info" th:if="${param.logout}">
+				<i class="bi bi-info-circle-fill alert-custom-icon"></i>
+				<div class="alert-custom-content">Cerraste sesión
+					correctamente.</div>
+			</div>
+			<div class="alert-custom alert-custom-success"
+				th:if="${param.registrado}">
+				<i class="bi bi-check-circle-fill alert-custom-icon"></i>
+				<div class="alert-custom-content">Registro exitoso. Ya puedes
+					iniciar sesión con tu RFC.</div>
+			</div>
+
+			<form th:action="@{/login}" method="post">
+				<div class="mb-3">
+					<label class="form-label-custom">Usuario (número de control
+						o RFC)</label> <input type="text" name="username"
+						class="form-control-custom" autofocus required>
+				</div>
+				<div class="mb-3">
+					<label class="form-label-custom">Contraseña</label> <input
+						type="password" name="password" class="form-control-custom"
+						required>
+				</div>
+				<button type="submit" class="btn-custom btn-custom-primary w-100">
+					<i class="bi bi-box-arrow-in-right"></i> Ingresar
+				</button>
+			</form>
+
+			<hr>
+			<div class="text-center">
+				<a th:href="@{/registro}">¿Eres invitado externo? Regístrate
+					aquí</a> <a th:href="@{/}"
+					class="btn-custom btn-custom-outline-secondary mt-3"> <i
+					class="bi bi-arrow-left"></i> Regresar
+				</a>
+			</div>
+			<div class="alert-custom alert-custom-info"
+				th:if="${param.solicitud}">
+				<i class="bi bi-hourglass-split alert-custom-icon"></i>
+				<div class="alert-custom-content">Tu solicitud fue enviada. El
+					administrador la revisará antes de que puedas iniciar sesión.</div>
+			</div>
+			<div class="alert-custom alert-custom-warning"
+				th:if="${param.pendiente}">
+				<i class="bi bi-exclamation-triangle-fill alert-custom-icon"></i>
+				<div class="alert-custom-content">Tu solicitud aún no ha sido
+					aprobada.</div>
+			</div>
+		</div>
+	</div>
+
+	<script th:src="@{/assets/libs/bootstrap/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

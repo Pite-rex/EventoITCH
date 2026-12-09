@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<th:block th:replace="~{fragments/layout :: head('Mi constancia')}"></th:block>
+</head>
+<body>
+
+	<div th:replace="~{fragments/layout :: sidebar('misinscripciones')}"></div>
+
+	<div class="main-wrapper">
+		<header th:replace="~{fragments/layout :: navbar}"></header>
+		<div
+			th:replace="~{fragments/layout :: cabecera('Mi constancia', 'Descarga tu constancia de participación')}"></div>
+
+		<div class="alert-custom alert-custom-danger" th:if="${error}">
+			<i class="bi bi-exclamation-triangle-fill alert-custom-icon"></i>
+			<div class="alert-custom-content" th:text="${error}"></div>
+		</div>
+
+		<div class="card border-light shadow-sm p-4 mb-4"
+			th:if="${constancia}">
+			<h4 class="mb-1" th:text="${constancia.evento.titulo}"></h4>
+			<p class="text-muted mb-3">
+				Folio <strong th:text="${constancia.folioUnico}"></strong> &middot;
+				Emitida el <span
+					th:text="${#temporals.format(constancia.fechaEmision, 'dd/MM/yyyy HH:mm')}"></span>
+			</p>
+
+			<!-- Vista incrustada -->
+			<iframe th:src="@{/mis/constancia/{id}/archivo(id=${inscripcionId})}"
+				style="width: 100%; height: 600px; border: 1px solid #ddd; border-radius: 8px;"></iframe>
+
+			<div class="d-flex gap-2 mt-3">
+				<a
+					th:href="@{/mis/constancia/{id}/archivo(id=${inscripcionId},descargar=true)}"
+					class="btn-custom btn-custom-primary"> <i
+					class="bi bi-download"></i> Descargar
+				</a> <a th:href="@{/mis/inscripciones}"
+					class="btn-custom btn-custom-outline-secondary">Volver</a>
+			</div>
+		</div>
+
+		<footer th:replace="~{fragments/layout :: footer}"></footer>
+	</div>
+
+	<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<th:block th:replace="~{fragments/layout :: head('Inscripción')}"></th:block>
+</head>
+<body>
+
+	<div th:replace="~{fragments/layout :: sidebar('inscripcion')}"></div>
+
+	<div class="main-wrapper">
+		<header th:replace="~{fragments/layout :: navbar}"></header>
+		<div
+			th:replace="~{fragments/layout :: cabecera('Inscripción', 'Inscribir a un estudiante a un evento')}"></div>
+
+		<div class="alert-custom alert-custom-danger" th:if="${error}">
+			<i class="bi bi-exclamation-triangle-fill alert-custom-icon"></i>
+			<div class="alert-custom-content" th:text="${error}"></div>
+		</div>
+
+		<div class="card border-light shadow-sm p-4 mb-4">
+			<form th:action="@{/inscripcion/guardar}" method="post">
+				<div class="row g-3">
+					<div class="col-12 col-md-6">
+						<label class="form-label-custom">Evento</label> <select
+							name="eventoId" class="form-select-custom" required>
+							<option value="">-- Selecciona --</option>
+							<option th:each="e : ${eventos}" th:value="${e.id}"
+								th:text="${e.titulo} + ' (cupo ' + ${e.cupoMaximo} + ')'"
+								th:selected="${eventoId != null and eventoId == e.id}"></option>
+						</select>
+					</div>
+
+					<div class="col-12 col-md-6">
+						<label class="form-label-custom">Participante (docente o invitado)</label> <select
+							name="estudianteId" class="form-select-custom" required>
+							<option value="">-- Selecciona --</option>
+							<option th:each="u : ${estudiantes}" th:value="${u.id}"
+								th:text="${u.nombreCompleto} + ' — ' + ${u.numeroControl}"
+								th:selected="${estudianteId != null and estudianteId == u.id}"></option>
+						</select>
+					</div>
+
+					<div class="col-12">
+						<small class="text-muted"> Si el evento ya no tiene
+							lugares, el estudiante quedará en la lista de espera. </small>
+					</div>
+				</div>
+
+				<div class="d-flex gap-2 mt-4">
+					<button type="submit" class="btn-custom btn-custom-primary">
+						<i class="bi bi-save"></i> Inscribir
+					</button>
+					<a th:href="@{/inscripcion/listar}"
+						class="btn-custom btn-custom-outline-secondary">Cancelar</a>
+				</div>
+			</form>
+		</div>
+
+		<footer th:replace="~{fragments/layout :: footer}"></footer>
+	</div>
+
+	<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

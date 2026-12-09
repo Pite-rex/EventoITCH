@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<th:block th:replace="~{fragments/layout :: head('Detalle del evento')}"></th:block>
+</head>
+<body>
+
+	<div th:replace="~{fragments/layout :: sidebar('evento')}"></div>
+
+	<div class="main-wrapper">
+		<header th:replace="~{fragments/layout :: navbar}"></header>
+		<div
+			th:replace="~{fragments/layout :: cabecera('Detalle del evento', 'Información completa del evento')}"></div>
+
+		<div class="card border-light shadow-sm p-4 mb-4">
+			<div class="d-flex justify-content-between align-items-start mb-4">
+				<div>
+					<h3 class="mb-1" th:text="${evento.titulo}"></h3>
+					<p class="text-muted mb-0" th:text="${evento.descripcion}"></p>
+				</div>
+				<span class="badge-table"
+					th:classappend="${evento.estado == 'CANCELADO'} ? 'failed'
+                : (${evento.estado == 'EN_RIESGO' or evento.estado == 'REPROGRAMADO' or evento.estado == 'CAMBIO_UBICACION'} ? 'pending' : 'success')"
+					th:text="${evento.estado}"></span>
+			</div>
+
+			<div class="row g-4">
+				<div class="col-12 col-md-4">
+					<div class="form-label-custom">ID</div>
+					<div th:text="${evento.id}"></div>
+				</div>
+				<div class="col-12 col-md-4">
+					<div class="form-label-custom">Categoría</div>
+					<div th:text="${evento.categoria.nombre}"></div>
+				</div>
+				<div class="col-12 col-md-4">
+					<div class="form-label-custom">Organizador</div>
+					<div th:text="${evento.organizador}"></div>
+				</div>
+				<div class="col-12 col-md-4">
+					<div class="form-label-custom">Espacio</div>
+					<div th:text="${evento.espacio.nombre}"></div>
+				</div>
+				<div class="col-12 col-md-4">
+					<div class="form-label-custom">Ubicación</div>
+					<div th:text="${evento.espacio.ubicacionFisica}"></div>
+				</div>
+				<div class="col-12 col-md-4">
+					<div class="form-label-custom">Cupo máximo</div>
+					<div th:text="${evento.cupoMaximo}"></div>
+				</div>
+				<div class="col-12 col-md-4">
+					<div class="form-label-custom">Al aire libre</div>
+					<div th:text="${evento.esAlAireLibre} ? 'Sí' : 'No'"></div>
+				</div>
+			</div>
+
+			<div class="mt-4">
+				<a th:href="@{/evento/editar/{id}(id=${evento.id})}"
+					class="btn-custom btn-custom-primary"> <i class="bi bi-pencil"></i>
+					Editar
+				</a> <a th:href="@{/evento/listarevento}"
+					class="btn-custom btn-custom-outline-secondary">Volver</a>
+			</div>
+		</div>
+
+		<footer th:replace="~{fragments/layout :: footer}"></footer>
+	</div>
+
+	<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

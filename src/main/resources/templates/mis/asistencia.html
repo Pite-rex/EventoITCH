@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<th:block th:replace="~{fragments/layout :: head('Mi asistencia')}"></th:block>
+</head>
+<body>
+
+	<div th:replace="~{fragments/layout :: sidebar('misasistencia')}"></div>
+
+	<div class="main-wrapper">
+		<header th:replace="~{fragments/layout :: navbar}"></header>
+		<div
+			th:replace="~{fragments/layout :: cabecera('Mi asistencia', 'Días asistidos en los eventos en que estás inscrito')}"></div>
+
+		<div class="card border-light shadow-sm p-4 mb-4">
+			<form th:action="@{/mis/asistencia}" method="get"
+				class="row g-3 align-items-end">
+				<div class="col-12 col-md-8">
+					<label class="form-label-custom">Evento</label> <select
+						name="eventoId" class="form-select-custom">
+						<option value="">-- Selecciona --</option>
+						<option th:each="i : ${inscripciones}"
+							th:if="${i.estado == 'INSCRITO'}" th:value="${i.evento.id}"
+							th:text="${i.evento.titulo}"
+							th:selected="${eventoId != null and eventoId == i.evento.id}"></option>
+					</select>
+				</div>
+				<div class="col-12 col-md-4">
+					<button type="submit" class="btn-custom btn-custom-primary">Ver</button>
+				</div>
+			</form>
+		</div>
+
+		<div th:if="${evento != null and fila != null}"
+			class="table-card-custom">
+			<div class="table-responsive">
+				<table class="table-custom">
+					<thead>
+						<tr>
+							<th th:each="d : ${dias}" class="text-center"
+								th:text="${#temporals.format(d, 'dd/MM')}"></th>
+							<th class="text-center">Total</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td th:each="c : ${fila.celdas}" class="text-center"><span
+								th:if="${c.asistencia != null}" class="badge-table success">Asistió</span>
+								<span th:if="${c.asistencia == null}" class="text-muted"
+								th:text="${c.futura} ? '—' : 'Falta'"></span></td>
+							<td class="text-center"><strong
+								th:text="${fila.totalAsistencias}"></strong> / <span
+								th:text="${#lists.size(dias)}"></span></td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+
+		<footer th:replace="~{fragments/layout :: footer}"></footer>
+	</div>
+
+	<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<th:block th:replace="~{fragments/layout :: head('Validar QR')}"></th:block>
+</head>
+<body>
+
+	<div th:replace="~{fragments/layout :: sidebar('validarqr')}"></div>
+
+	<div class="main-wrapper">
+		<header th:replace="~{fragments/layout :: navbar}"></header>
+		<div
+			th:replace="~{fragments/layout :: cabecera('Validar QR', 'Registro de asistencia de hoy al presentar el código')}"></div>
+
+		<div class="alert-custom alert-custom-success" th:if="${mensaje}">
+			<i class="bi bi-check-circle-fill alert-custom-icon"></i>
+			<div class="alert-custom-content" th:text="${mensaje}"></div>
+		</div>
+
+		<div class="alert-custom alert-custom-danger" th:if="${error}">
+			<i class="bi bi-exclamation-triangle-fill alert-custom-icon"></i>
+			<div class="alert-custom-content" th:text="${error}"></div>
+		</div>
+
+		<div class="card border-light shadow-sm p-4 mb-4">
+			<form th:action="@{/qr/validar}" method="post">
+				<label class="form-label-custom">Código del QR</label> <input
+					type="text" name="codigo" class="form-control-custom" autofocus
+					required autocomplete="off"
+					placeholder="Escanea el QR, o pega el código y presiona Enter">
+				<small class="text-muted"> Un lector de códigos escribe el
+					contenido del QR y envía Enter automáticamente. </small>
+
+				<div class="d-flex gap-2 mt-4">
+					<button type="submit" class="btn-custom btn-custom-primary">
+						<i class="bi bi-qr-code-scan"></i> Registrar asistencia
+					</button>
+				</div>
+			</form>
+		</div>
+
+		<footer th:replace="~{fragments/layout :: footer}"></footer>
+	</div>
+
+	<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<th:block th:replace="~{fragments/layout :: head('Agenda')}"></th:block>
+</head>
+<body>
+
+	<div th:replace="~{fragments/layout :: sidebar('agenda')}"></div>
+
+	<div class="main-wrapper">
+		<header th:replace="~{fragments/layout :: navbar}"></header>
+		<div
+			th:replace="~{fragments/layout :: cabecera('Agenda', 'Registro y edición de reservas')}"></div>
+
+		<div class="alert-custom alert-custom-danger" th:if="${error}">
+			<i class="bi bi-exclamation-triangle-fill alert-custom-icon"></i>
+			<div class="alert-custom-content" th:text="${error}"></div>
+		</div>
+
+		<div class="card border-light shadow-sm p-4 mb-4">
+			<form th:action="@{/agenda/guardar}" th:object="${agenda}"
+				method="post">
+				<input type="hidden" th:field="*{id}">
+
+				<div class="row g-3">
+					<div class="col-12 col-md-6">
+						<label class="form-label-custom">Evento</label> <select
+							th:field="*{evento.id}" class="form-select-custom" required>
+							<option value="">-- Selecciona --</option>
+							<option th:each="e : ${eventos}" th:value="${e.id}"
+								th:text="${e.titulo}" th:attr="data-espacio=${e.espacio.id}"></option>
+						</select>
+					</div>
+
+					<div class="col-12 col-md-6">
+						<label class="form-label-custom">Lugar</label> <select
+							th:field="*{espacio.id}" class="form-select-custom" required>
+							<option value="">-- Selecciona --</option>
+							<option th:each="s : ${espacios}" th:value="${s.id}"
+								th:text="${s.nombre} + ' (cap. ' + ${s.capacidad} + ')'"></option>
+						</select> <small class="text-muted">Se propone el lugar del evento;
+							cámbialo si ya está ocupado.</small>
+					</div>
+
+					<div class="col-12 col-md-3">
+						<label class="form-label-custom">Fecha de inicio</label> <input
+							type="date" th:field="*{fechaInicio}" th:min="${minFecha}"
+							class="form-control-custom" required>
+					</div>
+
+					<div class="col-12 col-md-3">
+						<label class="form-label-custom">Fecha de fin</label> <input
+							type="date" th:field="*{fechaFin}" th:min="${minFecha}"
+							class="form-control-custom" required>
+					</div>
+
+					<div class="col-12 col-md-2">
+						<label class="form-label-custom">Hora de inicio</label> <input
+							type="time" th:field="*{horaInicio}" class="form-control-custom"
+							required>
+					</div>
+
+					<div class="col-12 col-md-2">
+						<label class="form-label-custom">Hora de fin</label> <input
+							type="time" th:field="*{horaFin}" class="form-control-custom"
+							required>
+					</div>
+
+					<div class="col-12 col-md-2">
+						<label class="form-label-custom">Disponibilidad</label> <select
+							th:field="*{estadoDisponibilidad}" class="form-select-custom">
+							<option value="RESERVADO">RESERVADO</option>
+							<option value="LIBERADO">LIBERADO</option>
+						</select>
+					</div>
+				</div>
+
+				<div class="d-flex gap-2 mt-4">
+					<button type="submit" class="btn-custom btn-custom-primary">
+						<i class="bi bi-save"></i> Guardar
+					</button>
+					<a th:href="@{/agenda/listar}"
+						class="btn-custom btn-custom-outline-secondary">Cancelar</a>
+				</div>
+			</form>
+		</div>
+
+		<footer th:replace="~{fragments/layout :: footer}"></footer>
+	</div>
+
+	<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+
+	<script th:inline="javascript">
+		// Sábados y domingos que el administrador activó
+		const excepciones = /*[[${excepciones}]]*/[];
+
+		const selEvento = document.querySelector('select[name="evento.id"]');
+		const selEspacio = document.querySelector('select[name="espacio.id"]');
+		const fInicio = document.querySelector('input[name="fechaInicio"]');
+		const fFin = document.querySelector('input[name="fechaFin"]');
+
+		// Al elegir un evento se propone su lugar (se puede cambiar)
+		selEvento.addEventListener('change', function() {
+			const opcion = selEvento.options[selEvento.selectedIndex];
+			if (opcion && opcion.dataset.espacio) {
+				selEspacio.value = opcion.dataset.espacio;
+			}
+		});
+
+		// No se permiten sábados ni domingos, salvo las excepciones
+		function validarFinDeSemana(campo) {
+			if (!campo.value) {
+				campo.setCustomValidity('');
+				return;
+			}
+			const dia = new Date(campo.value + 'T00:00:00').getDay(); // 0 = domingo, 6 = sábado
+			const esFinDeSemana = (dia === 0 || dia === 6);
+			if (esFinDeSemana && !excepciones.includes(campo.value)) {
+				campo
+						.setCustomValidity('No se agendan eventos en sábado ni domingo.');
+			} else {
+				campo.setCustomValidity('');
+			}
+		}
+
+		// La fecha de fin no puede ser anterior a la de inicio
+		function ajustarFechaFin() {
+			if (!fInicio.value) {
+				return;
+			}
+			fFin.min = fInicio.value;
+			if (!fFin.value || fFin.value < fInicio.value) {
+				fFin.value = fInicio.value;
+			}
+		}
+
+		fInicio.addEventListener('change', function() {
+			ajustarFechaFin();
+			validarFinDeSemana(fInicio);
+			validarFinDeSemana(fFin);
+		});
+		fFin.addEventListener('change', function() {
+			validarFinDeSemana(fFin);
+		});
+
+		ajustarFechaFin();
+		validarFinDeSemana(fInicio);
+		validarFinDeSemana(fFin);
+	</script>
+</body>
+</html>

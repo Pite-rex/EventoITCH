@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<th:block th:replace="~{fragments/layout :: head('Solicitudes')}"></th:block>
+</head>
+<body>
+
+	<div th:replace="~{fragments/layout :: sidebar('solicitud')}"></div>
+
+	<div class="main-wrapper">
+		<header th:replace="~{fragments/layout :: navbar}"></header>
+		<div
+			th:replace="~{fragments/layout :: cabecera('Solicitudes de invitados', 'Aprueba o rechaza las cuentas de invitados externos')}"></div>
+
+		<div class="alert-custom alert-custom-success" th:if="${mensaje}">
+			<i class="bi bi-check-circle-fill alert-custom-icon"></i>
+			<div class="alert-custom-content" th:text="${mensaje}"></div>
+		</div>
+
+		<div class="table-card-custom">
+			<div class="table-responsive">
+				<table class="table-custom">
+					<thead>
+						<tr>
+							<th>Nombre</th>
+							<th>RFC</th>
+							<th>Correo</th>
+							<th>Acciones</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr th:each="a : ${pendientes}">
+							<td class="table-product-name"
+								th:text="${a.usuario.nombreCompleto}"></td>
+							<td th:text="${a.username}"></td>
+							<td th:text="${a.usuario.email}"></td>
+							<td>
+								<div class="d-flex gap-1">
+									<form th:action="@{/solicitudes/{id}/aprobar(id=${a.id})}"
+										method="post">
+										<button type="submit" class="btn-custom btn-custom-primary">Aprobar</button>
+									</form>
+									<form th:action="@{/solicitudes/{id}/rechazar(id=${a.id})}"
+										method="post">
+										<button type="submit"
+											class="btn-custom btn-custom-outline-danger">Rechazar</button>
+									</form>
+								</div>
+							</td>
+						</tr>
+						<tr th:if="${#lists.isEmpty(pendientes)}">
+							<td colspan="4" class="text-center text-muted">No hay
+								solicitudes pendientes</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+
+		<footer th:replace="~{fragments/layout :: footer}"></footer>
+	</div>
+
+	<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

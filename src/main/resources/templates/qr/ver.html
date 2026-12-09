@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<th:block th:replace="~{fragments/layout :: head('Código QR')}"></th:block>
+</head>
+<body>
+
+	<div th:replace="~{fragments/layout :: sidebar('inscripcion')}"></div>
+
+	<div class="main-wrapper">
+		<header th:replace="~{fragments/layout :: navbar}"></header>
+		<div
+			th:replace="~{fragments/layout :: cabecera('Código QR', 'Acceso del estudiante al evento')}"></div>
+
+		<div class="alert-custom alert-custom-danger" th:if="${error}">
+			<i class="bi bi-exclamation-triangle-fill alert-custom-icon"></i>
+			<div class="alert-custom-content" th:text="${error}"></div>
+		</div>
+
+		<div class="card border-light shadow-sm p-4 mb-4 text-center"
+			style="max-width: 480px; margin: 0 auto;" th:if="${qr}">
+			<h3 class="mb-1"
+				th:text="${qr.inscripcion.estudiante.nombreCompleto}"></h3>
+			<p class="text-muted mb-3"
+				th:text="${qr.inscripcion.estudiante.numeroControl}"></p>
+
+			<img th:src="${qr.qrImagenBase64Url}" alt="Código QR"
+				style="width: 260px; height: 260px; margin: 0 auto;">
+
+			<h5 class="mt-3 mb-1" th:text="${qr.inscripcion.evento.titulo}"></h5>
+			<small class="text-muted"> Vigente hasta <span
+				th:text="${#temporals.format(qr.fechaExpiracion, 'dd/MM/yyyy HH:mm')}"></span>
+			</small>
+
+			<p class="mt-3 mb-1 text-muted">Código</p>
+			<code style="word-break: break-all;" th:text="${qr.codigoHash}"></code>
+
+			<div class="d-flex flex-wrap justify-content-center gap-2 mt-4">
+				<button type="button" class="btn-custom btn-custom-primary"
+					onclick="window.print()">
+					<i class="bi bi-printer"></i> Imprimir
+				</button>
+				<a th:href="${qr.qrImagenBase64Url}"
+					th:attr="download=${'qr-' + qr.inscripcion.estudiante.numeroControl + '.png'}"
+					class="btn-custom btn-custom-outline-secondary"> <i
+					class="bi bi-download"></i> Descargar
+				</a> <a
+					th:href="@{/inscripcion/listar(eventoId=${qr.inscripcion.evento.id})}"
+					class="btn-custom btn-custom-outline-secondary">Volver</a>
+			</div>
+		</div>
+
+		<div th:unless="${qr}">
+			<a
+				th:href="${esStaff} ? @{/inscripcion/listar} : @{/mis/inscripciones}"
+				class="btn-custom btn-custom-outline-secondary">Volver</a>
+		</div>
+
+		<footer th:replace="~{fragments/layout :: footer}"></footer>
+	</div>
+
+	<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

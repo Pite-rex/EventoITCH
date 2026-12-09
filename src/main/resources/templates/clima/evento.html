@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<th:block th:replace="~{fragments/layout :: head('Clima del evento')}"></th:block>
+</head>
+<body>
+
+	<div th:replace="~{fragments/layout :: sidebar('evento')}"></div>
+
+	<div class="main-wrapper">
+		<header th:replace="~{fragments/layout :: navbar}"></header>
+		<div
+			th:replace="~{fragments/layout :: cabecera('Clima del evento', 'Pronóstico para los días del evento al aire libre')}"></div>
+
+		<div class="alert-custom alert-custom-danger" th:if="${error}">
+			<i class="bi bi-exclamation-triangle-fill alert-custom-icon"></i>
+			<div class="alert-custom-content" th:text="${error}"></div>
+		</div>
+
+		<div class="card border-light shadow-sm p-4 mb-4" th:if="${evento}">
+			<h4 class="mb-1" th:text="${evento.titulo}"></h4>
+			<p class="text-muted mb-3"
+				th:text="${evento.espacio.nombre} + ' — ' + ${evento.espacio.ubicacionFisica}"></p>
+
+			<div th:if="${clima}">
+				<div class="alert-custom"
+					th:classappend="${clima.alertaRiesgo} ? 'alert-custom-danger' : 'alert-custom-success'">
+					<i class="alert-custom-icon"
+						th:classappend="${clima.alertaRiesgo} ? 'bi bi-cloud-lightning-rain-fill' : 'bi bi-sun-fill'"></i>
+					<div class="alert-custom-content">
+						<strong th:if="${clima.alertaRiesgo}">Evento en riesgo
+							por condiciones meteorológicas.</strong> <span
+							th:unless="${clima.alertaRiesgo}">Sin riesgo climático por
+							ahora.</span> Probabilidad de lluvia: <strong
+							th:text="${clima.probabilidadLluvia} + '%'"></strong> (el umbral
+						de alerta es <span th:text="${umbral} + '%'"></span>).
+					</div>
+				</div>
+
+				<div class="row g-4 mb-3">
+					<div class="col-12 col-md-4">
+						<div class="form-label-custom">Temperatura máxima</div>
+						<div
+							th:text="${#numbers.formatDecimal(clima.temperatura, 1, 1)} + ' °C'"></div>
+					</div>
+					<div class="col-12 col-md-4">
+						<div class="form-label-custom">Condición</div>
+						<div th:text="${clima.condicionClimatica}"></div>
+					</div>
+					<div class="col-12 col-md-4">
+						<div class="form-label-custom">Viento máximo</div>
+						<div
+							th:text="${#numbers.formatDecimal(clima.velocidadViento, 1, 1)} + ' km/h'"></div>
+					</div>
+				</div>
+				<p class="text-muted">
+					Consultado el <span
+						th:text="${#temporals.format(clima.fechaConsulta, 'dd/MM/yyyy HH:mm')}"></span>
+					· Ciudad: <span th:text="${clima.ciudad}"></span>
+				</p>
+			</div>
+
+			<div th:unless="${clima}" class="text-muted mb-3">Aún no se ha
+				consultado el clima para este evento.</div>
+
+			<div class="d-flex flex-wrap gap-2 mt-3">
+				<a th:href="@{/clima/evento/{id}/consultar(id=${evento.id})}"
+					class="btn-custom btn-custom-primary"> <i
+					class="bi bi-arrow-repeat"></i> Consultar clima de nuevo
+				</a> <a th:href="@{/evento/editar/{id}(id=${evento.id})}"
+					class="btn-custom btn-custom-outline-secondary"> <i
+					class="bi bi-pencil"></i> Editar evento (cambiar estado o lugar)
+				</a> <a th:href="@{/evento/listarevento}"
+					class="btn-custom btn-custom-outline-secondary">Volver</a>
+			</div>
+
+			<p class="text-muted mt-3 mb-0">El sistema no cancela el evento
+				automáticamente. Si decides cancelarlo, reprogramarlo o cambiar la
+				ubicación, hazlo desde "Editar evento": al guardar el nuevo estado,
+				se notifica a los inscritos.</p>
+		</div>
+
+		<footer th:replace="~{fragments/layout :: footer}"></footer>
+	</div>
+
+	<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

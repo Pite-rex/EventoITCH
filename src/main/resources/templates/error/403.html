@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<th:block th:replace="~{fragments/layout :: head('Sin permiso')}"></th:block>
+</head>
+<body>
+
+	<div th:replace="~{fragments/layout :: sidebar('ninguno')}"></div>
+
+	<div class="main-wrapper">
+		<header th:replace="~{fragments/layout :: navbar}"></header>
+		<div
+			th:replace="~{fragments/layout :: cabecera('Sin permiso', 'No tienes acceso a esta pantalla')}"></div>
+
+		<div class="card border-light shadow-sm p-4 text-center mb-4">
+			<div class="mb-3 fs-1">
+				<i class="bi bi-shield-lock"></i>
+			</div>
+			<h3 class="mb-2">Acceso restringido</h3>
+			<p>
+				No tienes permiso para entrar a <strong th:text="${modulo}"></strong>.
+			</p>
+			<p class="text-muted" th:if="${roles}">
+				Este módulo está disponible para: <strong th:text="${roles}"></strong>.
+			</p>
+			<div class="mt-3">
+				<a th:href="@{/}" class="btn-custom btn-custom-primary">Volver a
+					eventos</a>
+			</div>
+		</div>
+
+		<footer th:replace="~{fragments/layout :: footer}"></footer>
+	</div>
+
+	<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

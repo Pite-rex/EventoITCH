@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<th:block th:replace="~{fragments/layout :: head('Eventos')}"></th:block>
+</head>
+<body>
+
+	<div th:replace="~{fragments/layout :: sidebar('evento')}"></div>
+
+	<div class="main-wrapper">
+		<header th:replace="~{fragments/layout :: navbar}"></header>
+		<div
+			th:replace="~{fragments/layout :: cabecera('Eventos', 'Gestión principal de la información de los eventos')}"></div>
+
+		<div class="table-card-custom">
+
+			<!-- Buscador: id, nombre o lugar -->
+			<form th:action="@{/evento/listarevento}" method="get"
+				class="table-header-control">
+				<div class="d-flex flex-wrap gap-2 flex-grow-1">
+					<input type="number" name="id" class="form-control-custom"
+						style="max-width: 140px;" placeholder="ID">
+					<div class="table-search-box">
+						<i class="bi bi-search table-search-icon"></i> <input type="text"
+							name="nombre" class="table-search-input"
+							placeholder="Buscar por nombre">
+					</div>
+					<input type="text" name="lugar" class="form-control-custom"
+						style="max-width: 240px;" placeholder="Buscar por lugar">
+				</div>
+				<div class="table-filter-group">
+					<button type="submit" class="btn-table-action">
+						<i class="bi bi-search"></i> Buscar
+					</button>
+					<a th:href="@{/evento/listarevento}" class="btn-table-action"><i
+						class="bi bi-x-circle"></i> Limpiar</a> <a
+						th:href="@{/evento/creareventos}"
+						class="btn-custom btn-custom-primary"> <i
+						class="bi bi-plus-lg"></i> Nuevo evento
+					</a>
+				</div>
+			</form>
+
+			<div class="table-responsive">
+				<table class="table-custom">
+					<thead>
+						<tr>
+							<th>ID</th>
+							<th>Título</th>
+							<th>Categoría</th>
+							<th>Lugar</th>
+							<th>Organizador</th>
+							<th>Cupo</th>
+							<th>Estado</th>
+							<th class="text-center">Acciones</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr th:each="e : ${eventos}">
+							<td class="table-order-id" th:text="${e.id}"></td>
+							<td class="table-product-name" th:text="${e.titulo}"></td>
+							<td><span
+								class="d-inline-block rounded-circle me-2 align-middle"
+								th:style="'width:12px;height:12px;background-color:' + ${e.categoria.colorIdentificador}"></span>
+								<span th:text="${e.categoria.nombre}"></span></td>
+							<td th:text="${e.espacio.nombre}"></td>
+							<td th:text="${e.organizador}"></td>
+							<td th:text="${e.cupoMaximo}"></td>
+							<td><span class="badge-table"
+								th:classappend="${e.estado == 'CANCELADO'} ? 'failed'
+                        : (${e.estado == 'EN_RIESGO' or e.estado == 'REPROGRAMADO' or e.estado == 'CAMBIO_UBICACION'} ? 'pending' : 'success')"
+								th:text="${e.estado}"></span></td>
+							<td>
+								<div class="d-flex justify-content-center gap-1">
+									<a th:if="${e.esAlAireLibre}"
+										th:href="@{/clima/evento/{id}(id=${e.id})}"
+										class="table-btn-action" title="Ver clima"> <i
+										class="bi bi-cloud-sun"></i>
+									</a> <a th:href="@{/evento/detalle/{id}(id=${e.id})}"
+										class="table-btn-action" title="Ver detalle"> <i
+										class="bi bi-eye"></i>
+									</a> <a th:href="@{/evento/editar/{id}(id=${e.id})}"
+										class="table-btn-action" title="Editar"> <i
+										class="bi bi-pencil"></i>
+									</a> <a th:href="@{/evento/eliminar/{id}(id=${e.id})}"
+										class="table-btn-action delete" title="Eliminar"
+										onclick="return confirm('¿Eliminar evento?')"> <i
+										class="bi bi-trash"></i>
+									</a>
+								</div>
+							</td>
+						</tr>
+						<tr th:if="${#lists.isEmpty(eventos)}">
+							<td colspan="8" class="text-center text-muted">No hay
+								eventos registrados</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+
+		<footer th:replace="~{fragments/layout :: footer}"></footer>
+	</div>
+
+	<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

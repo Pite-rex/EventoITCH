@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{fragments/layout :: head('Categoría')}"></th:block>
+</head>
+<body>
+
+  <div th:replace="~{fragments/layout :: sidebar('categoria')}"></div>
+
+  <div class="main-wrapper">
+    <header th:replace="~{fragments/layout :: navbar}"></header>
+    <div th:replace="~{fragments/layout :: cabecera('Categoría', 'Registro y edición de categorías')}"></div>
+
+    <div class="card border-light shadow-sm p-4 mb-4">
+      <form th:action="@{/categoria/guardar}" th:object="${categoria}" method="post">
+        <input type="hidden" th:field="*{id}">
+
+        <div class="row g-3">
+          <div class="col-12 col-md-8">
+            <label class="form-label-custom">Nombre</label>
+            <input type="text" th:field="*{nombre}" class="form-control-custom"
+                   placeholder="Ej. Académico, Deportivo" required>
+          </div>
+
+          <div class="col-12 col-md-4">
+            <label class="form-label-custom">Color identificador</label>
+            <input type="color" th:field="*{colorIdentificador}" class="form-control-custom"
+                   style="height: 48px; padding: 4px;">
+          </div>
+
+          <div class="col-12">
+            <label class="form-label-custom">Descripción</label>
+            <textarea th:field="*{descripcion}" class="form-control-custom" rows="3"></textarea>
+          </div>
+        </div>
+
+        <div class="d-flex gap-2 mt-4">
+          <button type="submit" class="btn-custom btn-custom-primary">
+            <i class="bi bi-save"></i> Guardar
+          </button>
+          <a th:href="@{/categoria/listar}" class="btn-custom btn-custom-outline-secondary">Cancelar</a>
+        </div>
+      </form>
+    </div>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+  </div>
+
+  <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<th:block th:replace="~{fragments/layout :: head('Mis inscripciones')}"></th:block>
+</head>
+<body>
+
+	<div th:replace="~{fragments/layout :: sidebar('misinscripciones')}"></div>
+
+	<div class="main-wrapper">
+		<header th:replace="~{fragments/layout :: navbar}"></header>
+		<div
+			th:replace="~{fragments/layout :: cabecera('Mis inscripciones', 'Eventos a los que estás inscrito')}"></div>
+
+		<div class="table-card-custom">
+			<div class="table-responsive">
+				<table class="table-custom">
+					<thead>
+						<tr>
+							<th>Evento</th>
+							<th>Fecha de inscripción</th>
+							<th>Estado</th>
+							<th class="text-center">Acciones</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr th:each="i : ${inscripciones}">
+							<td class="table-product-name" th:text="${i.evento.titulo}"></td>
+							<td
+								th:text="${#temporals.format(i.fechaInscripcion, 'dd/MM/yyyy HH:mm')}"></td>
+							<td><span class="badge-table"
+								th:classappend="${i.estado == 'INSCRITO'} ? 'success'
+                        : (${i.estado == 'EN_LISTA_ESPERA'} ? 'pending' : 'failed')"
+								th:text="${i.estado}"></span></td>
+							<td class="text-center"><a th:if="${i.estado == 'INSCRITO'}"
+								th:href="@{/mis/qr/{id}(id=${i.id})}" class="table-btn-action"
+								title="Ver mi QR"><i class="bi bi-qr-code"></i></a> <a
+								th:if="${i.estado == 'INSCRITO'}"
+								th:href="@{/mis/asistencia(eventoId=${i.evento.id})}"
+								class="table-btn-action" title="Ver mi asistencia"><i
+									class="bi bi-clipboard-check"></i></a> <a
+								th:if="${i.estado == 'INSCRITO'}"
+								th:href="@{/mis/constancia/{id}(id=${i.id})}"
+								class="table-btn-action" title="Ver mi constancia"><i
+									class="bi bi-file-earmark-pdf"></i></a></td>
+						</tr>
+						<tr th:if="${#lists.isEmpty(inscripciones)}">
+							<td colspan="4" class="text-center text-muted">Aún no tienes
+								inscripciones</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+
+		<footer th:replace="~{fragments/layout :: footer}"></footer>
+	</div>
+
+	<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<th:block th:replace="~{fragments/layout :: head('Espacios')}"></th:block>
+</head>
+<body>
+
+	<div th:replace="~{fragments/layout :: sidebar('espacio')}"></div>
+
+	<div class="main-wrapper">
+		<header th:replace="~{fragments/layout :: navbar}"></header>
+		<div
+			th:replace="~{fragments/layout :: cabecera('Espacios', 'Gestión de recintos e infraestructura del instituto')}"></div>
+
+		<div class="table-card-custom">
+
+			<!-- Buscador -->
+			<form th:action="@{/espacio/listar}" method="get"
+				class="table-header-control">
+				<div class="table-search-box">
+					<i class="bi bi-search table-search-icon"></i> <input type="text"
+						name="nombre" class="table-search-input"
+						placeholder="Buscar por nombre">
+				</div>
+				<div class="table-filter-group">
+					<button type="submit" class="btn-table-action">
+						<i class="bi bi-search"></i> Buscar
+					</button>
+					<a th:href="@{/espacio/listar}" class="btn-table-action"><i
+						class="bi bi-x-circle"></i> Limpiar</a> <a th:href="@{/espacio/crear}"
+						class="btn-custom btn-custom-primary"> <i
+						class="bi bi-plus-lg"></i> Nuevo espacio
+					</a>
+				</div>
+			</form>
+
+			<!-- Tabla -->
+			<div class="table-responsive">
+				<table class="table-custom">
+					<thead>
+						<tr>
+							<th>Foto</th>
+							<th>ID</th>
+							<th>Nombre</th>
+							<th>Tipo</th>
+							<th>Capacidad</th>
+							<th>Aire libre</th>
+							<th>Ubicación</th>
+							<th>Estado</th>
+							<th class="text-center">Acciones</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr th:each="e : ${espacios}">
+							<td><img
+								th:if="${e.fotoLugar != null and !#strings.isEmpty(e.fotoLugar)}"
+								th:src="@{/imagenes/{f}(f=${e.fotoLugar})}" alt=""
+								style="width: 48px; height: 48px; object-fit: cover; border-radius: 8px;">
+							</td>
+							<td class="table-order-id" th:text="${e.id}"></td>
+							<td class="table-product-name" th:text="${e.nombre}"></td>
+							<td th:text="${e.tipo}"></td>
+							<td th:text="${e.capacidad}"></td>
+							<td th:text="${e.esAlAireLibre} ? 'Sí' : 'No'"></td>
+							<td th:text="${e.ubicacionFisica}"></td>
+							<td><span class="badge-table"
+								th:classappend="${e.estado == 'DISPONIBLE'} ? 'success' : 'pending'"
+								th:text="${e.estado}"></span></td>
+							<td>
+								<div class="d-flex justify-content-center gap-1">
+									<a th:href="@{/espacio/editar/{id}(id=${e.id})}"
+										class="table-btn-action" title="Editar"> <i
+										class="bi bi-pencil"></i>
+									</a> <a th:href="@{/espacio/eliminar/{id}(id=${e.id})}"
+										class="table-btn-action delete" title="Eliminar"
+										onclick="return confirm('¿Eliminar espacio?')"> <i
+										class="bi bi-trash"></i>
+									</a>
+								</div>
+							</td>
+						</tr>
+						<tr th:if="${#lists.isEmpty(espacios)}">
+							<td colspan="9" class="text-center text-muted">No hay
+								espacios registrados</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+
+		<footer th:replace="~{fragments/layout :: footer}"></footer>
+	</div>
+
+	<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<th:block th:replace="~{fragments/layout :: head('Mis notificaciones')}"></th:block>
+</head>
+<body>
+
+	<div th:replace="~{fragments/layout :: sidebar('misnotificaciones')}"></div>
+
+	<div class="main-wrapper">
+		<header th:replace="~{fragments/layout :: navbar}"></header>
+		<div
+			th:replace="~{fragments/layout :: cabecera('Mis notificaciones', 'Avisos sobre tus inscripciones y eventos')}"></div>
+
+		<div class="table-card-custom">
+			<div class="table-responsive">
+				<table class="table-custom">
+					<thead>
+						<tr>
+							<th>Fecha</th>
+							<th>Título</th>
+							<th>Mensaje</th>
+							<th>Estado</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr th:each="n : ${notificaciones}">
+							<td
+								th:text="${#temporals.format(n.fechaEnvio, 'dd/MM/yyyy HH:mm')}"></td>
+							<td class="table-product-name" th:text="${n.titulo}"></td>
+							<td th:text="${n.mensaje}"></td>
+							<td><span class="badge-table"
+								th:classappend="${n.leido} ? 'success' : 'pending'"
+								th:text="${n.leido} ? 'Leída' : 'No leída'"></span></td>
+						</tr>
+						<tr th:if="${#lists.isEmpty(notificaciones)}">
+							<td colspan="4" class="text-center text-muted">No tienes
+								notificaciones</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+
+		<footer th:replace="~{fragments/layout :: footer}"></footer>
+	</div>
+
+	<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

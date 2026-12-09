@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<th:block th:replace="~{fragments/layout :: head('Usuarios')}"></th:block>
+</head>
+<body>
+
+	<div th:replace="~{fragments/layout :: sidebar('usuario')}"></div>
+
+	<div class="main-wrapper">
+		<header th:replace="~{fragments/layout :: navbar}"></header>
+		<div
+			th:replace="~{fragments/layout :: cabecera('Usuarios', 'Cambiar el rol de una cuenta')}"></div>
+
+		<div class="alert-custom alert-custom-success" th:if="${mensaje}">
+			<i class="bi bi-check-circle-fill alert-custom-icon"></i>
+			<div class="alert-custom-content" th:text="${mensaje}"></div>
+		</div>
+		<div class="alert-custom alert-custom-danger" th:if="${error}">
+			<i class="bi bi-exclamation-triangle-fill alert-custom-icon"></i>
+			<div class="alert-custom-content" th:text="${error}"></div>
+		</div>
+
+		<div class="table-card-custom">
+			<div class="table-responsive">
+				<table class="table-custom">
+					<thead>
+						<tr>
+							<th>Nombre</th>
+							<th>No. control / RFC</th>
+							<th>Tipo actual</th>
+							<th>Cambiar rol</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr th:each="u : ${usuarios}">
+							<td class="table-product-name" th:text="${u.nombreCompleto}"></td>
+							<td th:text="${u.numeroControl}"></td>
+							<td><span class="badge-table success"
+								th:text="${u.nombreTipo}"></span></td>
+							<td>
+								<form th:action="@{/usuario/rol/{id}(id=${u.id})}" method="post"
+									class="d-flex gap-2">
+									<select name="tipoId" class="form-select-custom">
+										<option th:each="t : ${tipos}" th:value="${t.id}"
+											th:text="${t.nombre}"
+											th:selected="${u.tipoUsuario != null and u.tipoUsuario.id == t.id}"></option>
+									</select>
+									<button type="submit" class="btn-custom btn-custom-primary">Guardar</button>
+								</form>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+
+		<footer th:replace="~{fragments/layout :: footer}"></footer>
+	</div>
+
+	<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

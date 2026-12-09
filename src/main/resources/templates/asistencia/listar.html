@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<th:block th:replace="~{fragments/layout :: head('Asistencia')}"></th:block>
+</head>
+<body>
+
+	<div th:replace="~{fragments/layout :: sidebar('asistencia')}"></div>
+
+	<div class="main-wrapper">
+		<header th:replace="~{fragments/layout :: navbar}"></header>
+		<div
+			th:replace="~{fragments/layout :: cabecera('Asistencia', 'Registro de asistencia por cada día del evento')}"></div>
+
+		<div class="alert-custom alert-custom-success" th:if="${mensaje}">
+			<i class="bi bi-check-circle-fill alert-custom-icon"></i>
+			<div class="alert-custom-content" th:text="${mensaje}"></div>
+		</div>
+
+		<div class="alert-custom alert-custom-danger" th:if="${error}">
+			<i class="bi bi-exclamation-triangle-fill alert-custom-icon"></i>
+			<div class="alert-custom-content" th:text="${error}"></div>
+		</div>
+
+		<!-- Aviso temporal del modo administrador -->
+		<div class="alert-custom alert-custom-warning" th:if="${modoAdmin}">
+			<i class="bi bi-shield-exclamation alert-custom-icon"></i>
+			<div class="alert-custom-content">Modo administrador
+				(temporal): puedes registrar y quitar asistencia de días anteriores.
+			</div>
+		</div>
+
+		<!-- Selección del evento -->
+		<div class="card border-light shadow-sm p-4 mb-4">
+			<form th:action="@{/asistencia/listar}" method="get">
+				<div class="row g-3 align-items-end">
+					<div class="col-12 col-md-8">
+						<label class="form-label-custom">Evento</label> <select
+							name="eventoId" class="form-select-custom" required>
+							<option value="">-- Selecciona un evento --</option>
+							<option th:each="e : ${eventos}" th:value="${e.id}"
+								th:text="${e.titulo}"
+								th:selected="${eventoId != null and eventoId == e.id}"></option>
+						</select>
+					</div>
+					<div class="col-12 col-md-4">
+						<button type="submit" class="btn-custom btn-custom-primary">
+							<i class="bi bi-search"></i> Ver asistencia
+						</button>
+					</div>
+				</div>
+			</form>
+		</div>
+
+		<div th:if="${eventoSel}">
+
+			<div class="alert-custom alert-custom-warning"
+				th:if="${#lists.isEmpty(dias)}">
+				<i class="bi bi-exclamation-circle-fill alert-custom-icon"></i>
+				<div class="alert-custom-content">
+					Este evento todavía no tiene días en la agenda. Regístralo en <strong>Agenda</strong>
+					para poder tomar asistencia.
+				</div>
+			</div>
+
+			<!-- Horario de hoy -->
+			<div class="alert-custom alert-custom-info"
+				th:if="${!#lists.isEmpty(dias) and ventanaHoy != null}">
+				<i class="bi bi-clock-fill alert-custom-icon"></i>
+				<div class="alert-custom-content">
+					Hoy se puede tomar asistencia de <strong th:text="${ventanaHoy}"></strong>
+					(se abre 30 minutos antes y se cierra al terminar el evento).
+				</div>
+			</div>
+			<div class="alert-custom alert-custom-info"
+				th:if="${!#lists.isEmpty(dias) and ventanaHoy == null}">
+				<i class="bi bi-info-circle-fill alert-custom-icon"></i>
+				<div class="alert-custom-content">Hoy este evento no tiene
+					sesión.</div>
+			</div>
+
+			<div class="table-card-custom" th:unless="${#lists.isEmpty(dias)}">
+				<div class="table-responsive">
+					<table class="table-custom">
+						<thead>
+							<tr>
+								<th>Estudiante</th>
+								<th>No. control</th>
+								<th th:each="d : ${dias}" class="text-center"
+									th:text="${#temporals.format(d, 'dd/MM')}"></th>
+								<th class="text-center">Total</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr th:each="f : ${filas}">
+								<td class="table-product-name"
+									th:text="${f.inscripcion.estudiante.nombreCompleto}"></td>
+								<td th:text="${f.inscripcion.estudiante.numeroControl}"></td>
+
+								<td th:each="c : ${f.celdas}" class="text-center">
+									<!-- Con asistencia --> <th:block
+										th:if="${c.asistencia != null}">
+										<a th:if="${c.editable}"
+											th:href="@{/asistencia/quitar/{id}(id=${c.asistencia.id},eventoId=${eventoSel.id})}"
+											class="badge-table success"
+											th:title="${c.asistencia.metodoValidacion} + ' · ' + ${#temporals.format(c.asistencia.fechaHoraEntrada, 'HH:mm')} + ' · clic para quitar'"
+											onclick="return confirm('Modo administrador: puedes registrar y quitar asistencia de días anteriores.')">Asistió</a>
+										<span th:unless="${c.editable}" class="badge-table success"
+											th:title="${c.asistencia.metodoValidacion} + ' · ' + ${#temporals.format(c.asistencia.fechaHoraEntrada, 'HH:mm')}">Asistió</span>
+									</th:block> <!-- Sin asistencia --> <th:block
+										th:if="${c.asistencia == null}">
+										<a th:if="${c.editable}"
+											th:href="@{/asistencia/registrar(inscripcionId=${f.inscripcion.id},eventoId=${eventoSel.id},fecha=${c.fecha})}"
+											class="btn-table-action">Registrar</a>
+										<span th:unless="${c.editable}" class="text-muted"
+											th:text="${c.pasada} ? 'Falta' : '—'"></span>
+									</th:block>
+								</td>
+
+								<td class="text-center"><strong
+									th:text="${f.totalAsistencias}"></strong> / <span
+									th:text="${#lists.size(dias)}"></span></td>
+							</tr>
+							<tr th:if="${#lists.isEmpty(filas)}">
+								<td th:colspan="${#lists.size(dias) + 3}"
+									class="text-center text-muted">Este evento no tiene
+									estudiantes inscritos</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</div>
+
+		<footer th:replace="~{fragments/layout :: footer}"></footer>
+	</div>
+
+	<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

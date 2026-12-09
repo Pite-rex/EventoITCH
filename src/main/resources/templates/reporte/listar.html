@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<th:block th:replace="~{fragments/layout :: head('Reportes')}"></th:block>
+</head>
+<body>
+
+	<div th:replace="~{fragments/layout :: sidebar('reporte')}"></div>
+
+	<div class="main-wrapper">
+		<header th:replace="~{fragments/layout :: navbar}"></header>
+		<div
+			th:replace="~{fragments/layout :: cabecera('Reportes', 'Asistencia por rango de fechas, día específico y/o evento')}"></div>
+
+		<!-- Filtros -->
+		<div class="card border-light shadow-sm p-4 mb-4">
+			<form th:action="@{/reporte}" method="get">
+				<div class="row g-3">
+					<div class="col-12 col-md-3">
+						<label class="form-label-custom">Desde</label> <input type="date"
+							name="desde" class="form-control-custom" th:value="${desde}">
+					</div>
+					<div class="col-12 col-md-3">
+						<label class="form-label-custom">Hasta</label> <input type="date"
+							name="hasta" class="form-control-custom" th:value="${hasta}">
+					</div>
+					<div class="col-12 col-md-3">
+						<label class="form-label-custom">O un día específico</label> <input
+							type="date" name="dia" class="form-control-custom"
+							th:value="${dia}">
+					</div>
+					<div class="col-12 col-md-3">
+						<label class="form-label-custom">Evento (opcional)</label> <select
+							name="eventoId" class="form-select-custom">
+							<option value="">Todos</option>
+							<option th:each="e : ${eventos}" th:value="${e.id}"
+								th:text="${e.titulo}"
+								th:selected="${eventoId != null and eventoId == e.id}"></option>
+						</select>
+					</div>
+				</div>
+
+				<div class="d-flex flex-wrap gap-2 mt-4">
+					<button type="submit" class="btn-custom btn-custom-primary">
+						<i class="bi bi-search"></i> Buscar
+					</button>
+					<a th:href="@{/reporte}"
+						class="btn-custom btn-custom-outline-secondary">Limpiar</a>
+				</div>
+			</form>
+		</div>
+
+		<th:block th:if="${hayBusqueda}">
+
+			<div class="alert-custom alert-custom-info"
+				th:if="${#lists.isEmpty(resumen)}">
+				<i class="bi bi-info-circle-fill alert-custom-icon"></i>
+				<div class="alert-custom-content">No hay asistencias
+					registradas con esos filtros.</div>
+			</div>
+
+			<th:block th:unless="${#lists.isEmpty(resumen)}">
+
+				<!-- Gráfica -->
+				<div class="card border-light shadow-sm p-4 mb-4">
+					<div id="graficaAsistencia"></div>
+				</div>
+
+				<!-- Tabla resumen -->
+				<div class="table-card-custom mb-4">
+					<div class="table-responsive">
+						<table class="table-custom">
+							<thead>
+								<tr>
+									<th>Evento</th>
+									<th class="text-center">Asistencias</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr th:each="r : ${resumen}">
+									<td class="table-product-name" th:text="${r.titulo}"></td>
+									<td class="text-center" th:text="${r.totalAsistencias}"></td>
+								</tr>
+								<tr>
+									<td class="text-end"><strong>Total</strong></td>
+									<td class="text-center"><strong th:text="${total}"></strong></td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+
+				<!-- Detalle por estudiante (solo con un evento elegido) -->
+				<div class="table-card-custom mb-4" th:if="${detalle != null}">
+					<div class="table-responsive">
+						<table class="table-custom">
+							<thead>
+								<tr>
+									<th>Estudiante</th>
+									<th>No. control</th>
+									<th class="text-center">Días asistidos</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr th:each="d : ${detalle}">
+									<td class="table-product-name" th:text="${d.nombreCompleto}"></td>
+									<td th:text="${d.numeroControl}"></td>
+									<td class="text-center" th:text="${d.diasAsistidos}"></td>
+								</tr>
+								<tr th:if="${#lists.isEmpty(detalle)}">
+									<td colspan="3" class="text-center text-muted">Sin
+										asistencias en ese rango</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+
+				<!-- PDF incrustado -->
+				<div class="card border-light shadow-sm p-4 mb-4">
+					<h5 class="mb-3">Reporte en PDF</h5>
+					<iframe id="pdfReporte"
+						style="width: 100%; height: 600px; border: 1px solid #ddd; border-radius: 8px;"></iframe>
+					<div class="d-flex gap-2 mt-3">
+						<a id="btnDescargarPdf" href="#"
+							class="btn-custom btn-custom-primary"> <i
+							class="bi bi-download"></i> Descargar PDF
+						</a>
+					</div>
+				</div>
+			</th:block>
+		</th:block>
+
+		<footer th:replace="~{fragments/layout :: footer}"></footer>
+	</div>
+
+	<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+
+	<script th:if="${hayBusqueda and !#lists.isEmpty(resumen)}"
+		th:inline="javascript">
+		const titulos = /*[[${resumen.![titulo]}]]*/[];
+		const totales = /*[[${resumen.![totalAsistencias]}]]*/[];
+
+		const options = {
+			chart : {
+				type : 'bar',
+				height : 320
+			},
+			series : [ {
+				name : 'Asistencias',
+				data : totales
+			} ],
+			xaxis : {
+				categories : titulos
+			},
+			plotOptions : {
+				bar : {
+					borderRadius : 6,
+					horizontal : false
+				}
+			},
+			dataLabels : {
+				enabled : true
+			}
+		};
+		new ApexCharts(document.querySelector('#graficaAsistencia'), options)
+				.render();
+
+		// Arma la URL del PDF con los mismos filtros de la búsqueda actual
+		const parametros = new URLSearchParams(window.location.search);
+		const urlPdf = '/reporte/pdf?' + parametros.toString();
+		document.getElementById('pdfReporte').src = urlPdf;
+		document.getElementById('btnDescargarPdf').href = urlPdf
+				+ (parametros.toString() ? '&' : '') + 'descargar=true';
+	</script>
+</body>
+</html>

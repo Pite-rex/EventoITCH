@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<th:block th:replace="~{fragments/layout :: head('Detalle de agenda')}"></th:block>
+</head>
+<body>
+
+	<div th:replace="~{fragments/layout :: sidebar('agenda')}"></div>
+
+	<div class="main-wrapper">
+		<header th:replace="~{fragments/layout :: navbar}"></header>
+		<div
+			th:replace="~{fragments/layout :: cabecera('Detalle de agenda', 'Información completa de la reserva')}"></div>
+
+		<div class="card border-light shadow-sm p-4 mb-4">
+			<div class="d-flex justify-content-between align-items-start mb-4">
+				<div>
+					<h3 class="mb-1" th:text="${agenda.evento.titulo}"></h3>
+					<p class="text-muted mb-0" th:text="${agenda.evento.descripcion}"></p>
+				</div>
+				<span class="badge-table"
+					th:classappend="${agenda.estadoDisponibilidad == 'RESERVADO'} ? 'success' : 'pending'"
+					th:text="${agenda.estadoDisponibilidad}"></span>
+			</div>
+
+			<div class="row g-4">
+				<div class="col-12 col-md-4">
+					<div class="form-label-custom">ID</div>
+					<div th:text="${agenda.id}"></div>
+				</div>
+				<div class="col-12 col-md-4">
+					<div class="form-label-custom">Categoría</div>
+					<div th:text="${agenda.evento.categoria.nombre}"></div>
+				</div>
+				<div class="col-12 col-md-4">
+					<div class="form-label-custom">Organizador</div>
+					<div th:text="${agenda.evento.organizador}"></div>
+				</div>
+				<div class="col-12 col-md-4">
+					<div class="form-label-custom">Espacio</div>
+					<div th:text="${agenda.espacio.nombre}"></div>
+				</div>
+				<div class="col-12 col-md-4">
+					<div class="form-label-custom">Ubicación</div>
+					<div th:text="${agenda.espacio.ubicacionFisica}"></div>
+				</div>
+				<div class="col-12 col-md-4">
+					<div class="form-label-custom">Fecha de inicio</div>
+					<div th:text="${agenda.fechaInicio}"></div>
+				</div>
+				<div class="col-12 col-md-4">
+					<div class="form-label-custom">Fecha de fin</div>
+					<div th:text="${agenda.fechaFin}"></div>
+				</div>
+				<div class="col-12 col-md-4">
+					<div class="form-label-custom">Hora de inicio</div>
+					<div th:text="${agenda.horaInicio}"></div>
+				</div>
+				<div class="col-12 col-md-4">
+					<div class="form-label-custom">Hora de fin</div>
+					<div th:text="${agenda.horaFin}"></div>
+				</div>
+			</div>
+
+			<div class="mt-4">
+				<a th:href="@{/agenda/editar/{id}(id=${agenda.id})}"
+					class="btn-custom btn-custom-primary"> <i class="bi bi-pencil"></i>
+					Editar
+				</a> <a th:href="@{/agenda/listar}"
+					class="btn-custom btn-custom-outline-secondary">Volver</a>
+			</div>
+		</div>
+
+		<footer th:replace="~{fragments/layout :: footer}"></footer>
+	</div>
+
+	<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

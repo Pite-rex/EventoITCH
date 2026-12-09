@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<th:block th:replace="~{fragments/layout :: head('Días excepcionales')}"></th:block>
+</head>
+<body>
+
+	<div th:replace="~{fragments/layout :: sidebar('diaexcepcional')}"></div>
+
+	<div class="main-wrapper">
+		<header th:replace="~{fragments/layout :: navbar}"></header>
+		<div
+			th:replace="~{fragments/layout :: cabecera('Días excepcionales', 'Sábados y domingos habilitados para agendar eventos')}"></div>
+
+		<div class="alert-custom alert-custom-success" th:if="${mensaje}">
+			<i class="bi bi-check-circle-fill alert-custom-icon"></i>
+			<div class="alert-custom-content" th:text="${mensaje}"></div>
+		</div>
+
+		<div class="alert-custom alert-custom-danger" th:if="${error}">
+			<i class="bi bi-exclamation-triangle-fill alert-custom-icon"></i>
+			<div class="alert-custom-content" th:text="${error}"></div>
+		</div>
+
+		<!-- Activar un día -->
+		<div class="card border-light shadow-sm p-4 mb-4">
+			<form th:action="@{/diaexcepcional/guardar}" method="post">
+				<div class="row g-3 align-items-end">
+					<div class="col-12 col-md-4">
+						<label class="form-label-custom">Fecha (sábado o domingo)</label>
+						<input type="date" name="fecha" class="form-control-custom"
+							th:min="${hoy}" required>
+					</div>
+					<div class="col-12 col-md-5">
+						<label class="form-label-custom">Motivo</label> <input type="text"
+							name="motivo" class="form-control-custom"
+							placeholder="Ej. Exposición de proyectos">
+					</div>
+					<div class="col-12 col-md-3">
+						<button type="submit" class="btn-custom btn-custom-primary">
+							<i class="bi bi-plus-lg"></i> Activar día
+						</button>
+					</div>
+				</div>
+			</form>
+		</div>
+
+		<!-- Días activados -->
+		<div class="table-card-custom">
+			<div class="table-responsive">
+				<table class="table-custom">
+					<thead>
+						<tr>
+							<th>Fecha</th>
+							<th>Motivo</th>
+							<th class="text-center">Acciones</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr th:each="d : ${dias}">
+							<td class="table-product-name"
+								th:text="${#temporals.format(d.fecha, 'EEEE dd/MM/yyyy')}"></td>
+							<td th:text="${d.motivo}"></td>
+							<td>
+								<div class="d-flex justify-content-center gap-1">
+									<a th:href="@{/diaexcepcional/eliminar/{id}(id=${d.id})}"
+										class="table-btn-action delete" title="Desactivar"
+										onclick="return confirm('¿Desactivar este día?')"> <i
+										class="bi bi-trash"></i>
+									</a>
+								</div>
+							</td>
+						</tr>
+						<tr th:if="${#lists.isEmpty(dias)}">
+							<td colspan="3" class="text-center text-muted">No hay días
+								excepcionales activados</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+
+		<footer th:replace="~{fragments/layout :: footer}"></footer>
+	</div>
+
+	<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<th:block th:replace="~{fragments/layout :: head('Categorías')}"></th:block>
+</head>
+<body>
+
+	<div th:replace="~{fragments/layout :: sidebar('categoria')}"></div>
+
+	<div class="main-wrapper">
+		<header th:replace="~{fragments/layout :: navbar}"></header>
+		<div
+			th:replace="~{fragments/layout :: cabecera('Categorías', 'Clasificación y etiquetado de los eventos')}"></div>
+
+		<div class="table-card-custom">
+
+			<form th:action="@{/categoria/listar}" method="get"
+				class="table-header-control">
+				<div class="d-flex flex-wrap gap-2 flex-grow-1">
+					<input type="number" name="id" class="form-control-custom"
+						style="max-width: 140px;" placeholder="ID">
+					<div class="table-search-box">
+						<i class="bi bi-search table-search-icon"></i> <input type="text"
+							name="nombre" class="table-search-input"
+							placeholder="Buscar por nombre">
+					</div>
+				</div>
+				<div class="table-filter-group">
+					<button type="submit" class="btn-table-action">
+						<i class="bi bi-search"></i> Buscar
+					</button>
+					<a th:href="@{/categoria/listar}" class="btn-table-action"><i
+						class="bi bi-x-circle"></i> Limpiar</a> <a
+						th:href="@{/categoria/crear}"
+						class="btn-custom btn-custom-primary"> <i
+						class="bi bi-plus-lg"></i> Nueva categoría
+					</a>
+				</div>
+			</form>
+
+			<div class="table-responsive">
+				<table class="table-custom">
+					<thead>
+						<tr>
+							<th>ID</th>
+							<th>Nombre</th>
+							<th>Descripción</th>
+							<th>Color</th>
+							<th class="text-center">Acciones</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr th:each="c : ${categorias}">
+							<td class="table-order-id" th:text="${c.id}"></td>
+							<td class="table-product-name" th:text="${c.nombre}"></td>
+							<td th:text="${c.descripcion}"></td>
+							<td><span class="d-inline-block rounded-circle border"
+								th:style="'width:22px;height:22px;background-color:' + ${c.colorIdentificador}"
+								th:title="${c.colorIdentificador}"></span></td>
+							<td>
+								<div class="d-flex justify-content-center gap-1">
+									<a th:href="@{/categoria/editar/{id}(id=${c.id})}"
+										class="table-btn-action" title="Editar"> <i
+										class="bi bi-pencil"></i>
+									</a> <a th:href="@{/categoria/eliminar/{id}(id=${c.id})}"
+										class="table-btn-action delete" title="Eliminar"
+										onclick="return confirm('¿Eliminar categoría?')"> <i
+										class="bi bi-trash"></i>
+									</a>
+								</div>
+							</td>
+						</tr>
+						<tr th:if="${#lists.isEmpty(categorias)}">
+							<td colspan="5" class="text-center text-muted">No hay
+								categorías registradas</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+
+		<footer th:replace="~{fragments/layout :: footer}"></footer>
+	</div>
+
+	<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<th:block th:replace="~{fragments/layout :: head('Eventos')}"></th:block>
+</head>
+<body>
+
+	<div th:replace="~{fragments/layout :: sidebar('inicio')}"></div>
+
+	<div class="main-wrapper">
+		<header th:replace="~{fragments/layout :: navbar}"></header>
+		<div
+			th:replace="~{fragments/layout :: cabecera('Próximos eventos', 'Eventos presentes y futuros del Instituto Tecnológico de Chilpancingo')}"></div>
+		<div class="card border-light shadow-sm p-3 mb-4" th:if="${climaHoy}">
+			<div class="d-flex align-items-center gap-3">
+				<i class="bi bi-cloud-sun fs-1"></i>
+				<div>
+					<div class="text-muted">Clima en Chilpancingo ahora mismo</div>
+					<h4 class="mb-0">
+						<span
+							th:text="${#numbers.formatDecimal(climaHoy.temperatura, 1, 0)}"></span>°C
+						· <span th:text="${climaHoy.condicion}"></span> · viento <span
+							th:text="${#numbers.formatDecimal(climaHoy.velocidadViento, 1, 0)}"></span>
+						km/h
+					</h4>
+				</div>
+			</div>
+		</div>
+		<div class="alert-custom alert-custom-warning" th:if="${climaError}">
+			<i class="bi bi-cloud-slash alert-custom-icon"></i>
+			<div class="alert-custom-content" th:text="${climaError}"></div>
+		</div>
+		<div class="alert-custom alert-custom-info"
+			th:if="${#lists.isEmpty(agendas)}">
+			<i class="bi bi-info-circle-fill alert-custom-icon"></i>
+			<div class="alert-custom-content">Por ahora no hay eventos
+				programados.</div>
+		</div>
+
+		<div class="row g-4 mb-4">
+			<div class="col-12 col-md-6 col-xl-4" th:each="a : ${agendas}">
+				<div class="card border-light shadow-sm h-100">
+
+					<img
+						th:if="${a.espacio.fotoLugar != null and !#strings.isEmpty(a.espacio.fotoLugar)}"
+						th:src="@{/imagenes/{f}(f=${a.espacio.fotoLugar})}" alt=""
+						style="width: 100%; height: 160px; object-fit: cover; border-radius: 12px 12px 0 0;">
+
+					<div class="card-body">
+						<div
+							class="d-flex justify-content-between align-items-start gap-2 mb-2">
+							<span class="text-muted"> <span
+								class="d-inline-block rounded-circle me-1"
+								th:style="'width:10px;height:10px;background-color:' + ${a.evento.categoria.colorIdentificador}"></span>
+								<span th:text="${a.evento.categoria.nombre}"></span>
+							</span> <span class="badge-table"
+								th:classappend="${a.evento.estado == 'CANCELADO'} ? 'failed'
+                      : (${a.evento.estado == 'EN_RIESGO' or a.evento.estado == 'REPROGRAMADO' or a.evento.estado == 'CAMBIO_UBICACION'} ? 'pending' : 'success')"
+								th:text="${a.evento.estado}"></span>
+						</div>
+
+						<h4 class="mb-2" th:text="${a.evento.titulo}"></h4>
+						<p class="text-muted" th:if="${a.evento.descripcion != null}"
+							th:text="${a.evento.descripcion}"></p>
+
+						<div class="mb-1">
+							<i class="bi bi-geo-alt"></i> <strong
+								th:text="${a.espacio.nombre}"></strong> <span class="text-muted"
+								th:if="${a.espacio.ubicacionFisica != null}"
+								th:text="' — ' + ${a.espacio.ubicacionFisica}"></span>
+						</div>
+
+						<div class="mb-1">
+							<i class="bi bi-calendar-event"></i> <span
+								th:text="${#temporals.format(a.fechaInicio, 'dd/MM/yyyy')}"></span>
+							<span th:if="${!a.fechaInicio.equals(a.fechaFin)}"
+								th:text="' al ' + ${#temporals.format(a.fechaFin, 'dd/MM/yyyy')}"></span>
+						</div>
+
+						<div class="mb-2">
+							<i class="bi bi-clock"></i> <span
+								th:text="${a.horaInicio} + ' a ' + ${a.horaFin}"></span>
+						</div>
+
+						<span class="badge-table success"
+							th:if="${!a.fechaInicio.isAfter(hoy)}">En curso</span>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<footer th:replace="~{fragments/layout :: footer}"></footer>
+	</div>
+
+	<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

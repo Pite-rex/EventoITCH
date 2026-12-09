@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<th:block th:replace="~{fragments/layout :: head('Inscripciones')}"></th:block>
+</head>
+<body>
+
+	<div th:replace="~{fragments/layout :: sidebar('inscripcion')}"></div>
+
+	<div class="main-wrapper">
+		<header th:replace="~{fragments/layout :: navbar}"></header>
+		<div
+			th:replace="~{fragments/layout :: cabecera('Inscripciones', 'Registro de estudiantes a eventos, cupo y lista de espera')}"></div>
+
+		<!-- Mensaje de la última acción -->
+		<div class="alert-custom alert-custom-success" th:if="${mensaje}">
+			<i class="bi bi-check-circle-fill alert-custom-icon"></i>
+			<div class="alert-custom-content" th:text="${mensaje}"></div>
+		</div>
+
+		<!-- Resumen de cupo del evento filtrado -->
+		<div class="alert-custom alert-custom-info" th:if="${eventoSel}">
+			<i class="bi bi-info-circle-fill alert-custom-icon"></i>
+			<div class="alert-custom-content">
+				<strong th:text="${eventoSel.titulo}"></strong> &mdash; Cupo: <strong
+					th:text="${eventoSel.cupoMaximo}"></strong> &middot; Inscritos: <strong
+					th:text="${totalInscritos}"></strong> &middot; En lista de espera:
+				<strong th:text="${totalEspera}"></strong>
+			</div>
+		</div>
+
+		<!-- Filtros -->
+		<div class="card border-light shadow-sm p-4 mb-4">
+			<form th:action="@{/inscripcion/listar}" method="get">
+				<div class="row g-3">
+					<div class="col-12 col-md-4">
+						<label class="form-label-custom">Evento</label> <select
+							name="eventoId" class="form-select-custom">
+							<option value="">Todos</option>
+							<option th:each="e : ${eventos}" th:value="${e.id}"
+								th:text="${e.titulo}"
+								th:selected="${eventoId != null and eventoId == e.id}"></option>
+						</select>
+					</div>
+					<div class="col-12 col-md-3">
+						<label class="form-label-custom">Estado</label> <select
+							name="estado" class="form-select-custom">
+							<option value="">Todos</option>
+							<option value="INSCRITO" th:selected="${estadoSel == 'INSCRITO'}">INSCRITO</option>
+							<option value="EN_LISTA_ESPERA"
+								th:selected="${estadoSel == 'EN_LISTA_ESPERA'}">EN_LISTA_ESPERA</option>
+							<option value="CANCELADO"
+								th:selected="${estadoSel == 'CANCELADO'}">CANCELADO</option>
+						</select>
+					</div>
+					<div class="col-12 col-md-5">
+						<label class="form-label-custom">Participante (nombre o
+							número de control)</label> <input type="text" name="estudiante"
+							class="form-control-custom" placeholder="Buscar estudiante">
+					</div>
+				</div>
+
+				<div class="d-flex flex-wrap gap-2 mt-4">
+					<button type="submit" class="btn-custom btn-custom-primary">
+						<i class="bi bi-search"></i> Buscar
+					</button>
+					<a th:href="@{/inscripcion/listar}"
+						class="btn-custom btn-custom-outline-secondary">Limpiar</a> <a
+						th:href="@{/inscripcion/crear(eventoId=${eventoId})}"
+						class="btn-custom btn-custom-primary ms-md-auto"> <i
+						class="bi bi-plus-lg"></i> Nueva inscripción
+					</a>
+				</div>
+			</form>
+		</div>
+
+		<!-- Tabla -->
+		<div class="table-card-custom">
+			<div class="table-responsive">
+				<table class="table-custom">
+					<thead>
+						<tr>
+							<th>ID</th>
+							<th>Evento</th>
+							<th>Participante</th>
+							<th>No. control</th>
+							<th>Fecha de inscripción</th>
+							<th>Estado</th>
+							<th class="text-center">Acciones</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr th:each="i : ${inscripciones}">
+							<td class="table-order-id" th:text="${i.id}"></td>
+							<td class="table-product-name" th:text="${i.evento.titulo}"></td>
+							<td th:text="${i.estudiante.nombreCompleto}"></td>
+							<td th:text="${i.estudiante.numeroControl}"></td>
+							<td
+								th:text="${#temporals.format(i.fechaInscripcion, 'dd/MM/yyyy HH:mm')}"></td>
+							<td><span class="badge-table"
+								th:classappend="${i.estado == 'INSCRITO'} ? 'success'
+                        : (${i.estado == 'EN_LISTA_ESPERA'} ? 'pending' : 'failed')"
+								th:text="${i.estado}"></span></td>
+							<td>
+								<div class="d-flex justify-content-center gap-1">
+									<a th:if="${i.estado == 'INSCRITO'}"
+										th:href="@{/qr/ver/{id}(id=${i.id})}" class="table-btn-action"
+										title="Ver código QR"> <i class="bi bi-qr-code"></i>
+									</a> <a th:if="${i.estado != 'CANCELADO'}"
+										th:href="@{/inscripcion/cancelar/{id}(id=${i.id},eventoId=${i.evento.id})}"
+										class="table-btn-action" title="Cancelar inscripción"
+										onclick="return confirm('¿Cancelar esta inscripción?')"> <i
+										class="bi bi-x-circle"></i>
+									</a> <a
+										th:href="@{/inscripcion/eliminar/{id}(id=${i.id},eventoId=${i.evento.id})}"
+										class="table-btn-action delete" title="Eliminar"
+										onclick="return confirm('¿Eliminar este registro?')"> <i
+										class="bi bi-trash"></i>
+									</a>
+								</div>
+							</td>
+						</tr>
+						<tr th:if="${#lists.isEmpty(inscripciones)}">
+							<td colspan="7" class="text-center text-muted">No hay
+								inscripciones registradas</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+
+		<footer th:replace="~{fragments/layout :: footer}"></footer>
+	</div>
+
+	<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
