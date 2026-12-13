@@ -34,3 +34,6 @@ build/
 
 # Archivos comprimidos
 *.zip
+
+# Archivo de variables de entorno
+.env

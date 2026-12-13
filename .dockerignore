@@ -1,0 +1,14 @@
+target/
+.settings/
+.classpath
+.project
+.git/
+.env
+Dockerfile
+docker-compose.yml
+.gitignore
+mvnw
+mvnw.cmd
+.mvn/
+*.zip
+*.jar

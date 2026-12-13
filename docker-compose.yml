@@ -1,0 +1,42 @@
+services:
+  db:
+    image: mysql:8.4
+    container_name: eventoitch-db
+    environment:
+      MYSQL_DATABASE: tspproyecto
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-TU_PASSWORD}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p$${DB_PASSWORD:-TU_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - eventoitch-net
+
+  app:
+    build: .
+    container_name: eventoitch-app
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      - DB_URL=jdbc:mysql://db:3306/tspproyecto?createDatabaseIfNotExist=true&serverTimezone=America/Mexico_City
+      - DB_USER=root
+      - DB_PASSWORD=${DB_PASSWORD:-TU_PASSWORD}
+      - RUTA_IMAGENES=/data/imagenes/
+      - RUTA_CONSTANCIAS=/data/constancias/
+    volumes:
+      - app_data:/data
+    networks:
+      - eventoitch-net
+
+volumes:
+  mysql_data:
+  app_data:
+
+networks:
+  eventoitch-net:
